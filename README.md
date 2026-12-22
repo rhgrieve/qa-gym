@@ -40,9 +40,19 @@ First time only, for the browser tests: `npx playwright install chromium`.
 
 ## Hosting
 
-`dist/` is plain static files and uses hash routing, so any static host works. One requirement:
-the sandbox iframe has an opaque origin, so the host must send `Access-Control-Allow-Origin: *`
-for `sandbox.html` and `assets/`. `vite dev` and `vite preview` are already configured to.
+The site is set up to deploy to Cloudflare Workers (static assets only) at `qa.rhg.sh`:
+
+- `wrangler.jsonc` names the Worker, points it at `dist/` and declares the custom domain.
+- `public/_headers` sets the response headers. The one that matters: the sandbox iframe has an
+  opaque origin, so everything under `assets/` must be served with
+  `Access-Control-Allow-Origin: *` or the practice apps will not load. `vite dev` and
+  `vite preview` send it already.
+- `.github/workflows/deploy.yml` runs the unit and browser tests on every push and pull request,
+  and on `main` deploys the build that was tested. It needs a GitHub environment called
+  `production` with two secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+`dist/` is plain static files with hash routing, so any other static host works too, as long as it
+sends the same header for `assets/`.
 
 ## Known limits
 

@@ -1,0 +1,12 @@
+# Response headers for Cloudflare Workers static assets. Vite copies this file into dist/.
+
+# The practice apps run in an iframe with an opaque origin (sandbox without allow-same-origin),
+# so the browser fetches its scripts and styles cross-origin. Without this header they are blocked.
+# Files under /assets have content hashes in their names, so they can be cached for good.
+/assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
